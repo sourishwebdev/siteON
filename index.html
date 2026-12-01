@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Focus check</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    body.on  { background: #0f9d58; color: #fff; }
+    body.off { background: #d93025; color: #fff; }
+    #status {
+      font-size: clamp(2rem, 8vw, 6rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      padding: 0 1rem;
+    }
+  </style>
+</head>
+<body class="on">
+  <div id="status">you are on the website</div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    let last = null;
+
+    // "On the website" = this tab is the visible one AND Safari is the
+    // frontmost app AND this window has keyboard focus.
+    //  - visibilityState catches switching tabs / minimizing / hiding Safari.
+    //  - hasFocus() + blur/focus catch another app (e.g. Activity Monitor)
+    //    being opened on top, even while the page is still visible behind it.
+    function isOnSite() {
+      return document.visibilityState === "visible" && document.hasFocus();
+    }
+
+    function render() {
+      const on = isOnSite();
+      if (on === last) return;
+      last = on;
+      statusEl.textContent = on ? "you are on the website" : "you are not on the website";
+      document.body.className = on ? "on" : "off";
+      document.title = on ? "✅ On the website" : "❌ Not on the website";
+    }
+
+    // Event-driven updates (instant)
+    window.addEventListener("focus", render);
+    window.addEventListener("blur", render);
+    document.addEventListener("visibilitychange", render);
+    window.addEventListener("pageshow", render);  // Safari back/forward cache
+    window.addEventListener("pagehide", render);
+
+    // Backup poll: Safari occasionally skips a focus/blur event
+    // (e.g. Mission Control, Stage Manager, Cmd+Tab edge cases).
+    setInterval(render, 250);
+
+    render();
+  </script>
+</body>
+</html>
